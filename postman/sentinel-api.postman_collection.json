@@ -1,0 +1,707 @@
+{
+  "info": {
+    "name": "SENTINEL API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName.startsWith('01')) {",
+          "  const id = Date.now();",
+          "  pm.collectionVariables.set('emailA', `usera${id}@test.com`);",
+          "  pm.collectionVariables.set('emailB', `userb${id}@test.com`);",
+          "  pm.collectionVariables.set('password', `Pw!${id}`);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Register user A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Users/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailA}}\",\"password\":\"{{password}}\",\"passwordRepeat\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"email\", \"role\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"email\": {\"type\": \"string\"}, \"role\": {\"type\": \"string\"}}}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Register user B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Users/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailB}}\",\"password\":\"{{password}}\",\"passwordRepeat\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"email\", \"role\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"email\": {\"type\": \"string\"}, \"role\": {\"type\": \"string\"}}}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Register duplicate email is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Users/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailA}}\",\"password\":\"{{password}}\",\"passwordRepeat\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"message\"], \"properties\": {\"message\": {\"type\": \"string\"}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login user A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/user/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailA}}\",\"password\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"authentication\"], \"properties\": {\"authentication\": {\"type\": \"object\", \"required\": [\"token\", \"bid\", \"umail\"], \"properties\": {\"token\": {\"type\": \"string\"}, \"bid\": {\"type\": \"integer\"}, \"umail\": {\"type\": \"string\"}}}}}));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('tokenA', pm.response.json().authentication.token);",
+              "if (pm.response.code < 300) pm.collectionVariables.set('basketA', pm.response.json().authentication.bid);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Login user B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/user/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailB}}\",\"password\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"authentication\"], \"properties\": {\"authentication\": {\"type\": \"object\", \"required\": [\"token\", \"bid\", \"umail\"], \"properties\": {\"token\": {\"type\": \"string\"}, \"bid\": {\"type\": \"integer\"}, \"umail\": {\"type\": \"string\"}}}}}));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('tokenB', pm.response.json().authentication.token);",
+              "if (pm.response.code < 300) pm.collectionVariables.set('basketB', pm.response.json().authentication.bid);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Login with wrong password is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/user/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailA}}\",\"password\":\"wrong-{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Search products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/products/search?q=apple"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"name\", \"price\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"number\"}}}}}}));",
+              "pm.test('Returns JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Has nosniff header', () => pm.response.to.have.header('X-Content-Type-Options', 'nosniff'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Get product 1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Products/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"name\", \"price\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"number\"}}}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Unknown product returns 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Products/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.expect(pm.response.code).to.be.oneOf([404]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"message\"], \"properties\": {\"message\": {\"type\": \"string\"}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 View own basket",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/basket/{{basketA}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"Products\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"Products\": {\"type\": \"array\"}}}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 View basket without token is rejected",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/basket/{{basketA}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 AUTHZ user A cannot view basket of user B",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/basket/{{basketB}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401 or 403', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 AUTHZ user A cannot add to basket of user B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/BasketItems/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ProductId\":1,\"BasketId\":\"{{basketB}}\",\"quantity\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401 or 403', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Negative quantity is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/BasketItems/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ProductId\":6,\"BasketId\":\"{{basketA}}\",\"quantity\":-1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Add address",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Addresss/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"country\":\"South Africa\",\"fullName\":\"Test User\",\"mobileNum\":200000000,\"zipCode\":\"2000\",\"streetAddress\":\"1 Test Street\",\"city\":\"Johannesburg\",\"state\":\"Gauteng\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"UserId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"UserId\": {\"type\": \"integer\"}}}}}));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('addressA', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 AUTHZ user B cannot view address of user A",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Addresss/{{addressA}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400 or 401 or 403 or 404', () => pm.expect(pm.response.code).to.be.oneOf([400, 401, 403, 404]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Add valid card",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Cards/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Test User\",\"cardNum\":4111111111111111,\"expMonth\":\"3\",\"expYear\":\"2082\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"UserId\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"UserId\": {\"type\": \"integer\"}}}}}));",
+              "if (pm.response.code < 300) pm.collectionVariables.set('cardA', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Own card number is masked",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Cards/{{cardA}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "pm.test('Matches JSON schema', () => pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"status\", \"data\"], \"properties\": {\"status\": {\"type\": \"string\"}, \"data\": {\"type\": \"object\", \"required\": [\"id\", \"cardNum\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"cardNum\": {\"type\": \"string\", \"pattern\": \"^\\\\*{12}[0-9]{4}$\"}}}}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 AUTHZ user B cannot view card of user A",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Cards/{{cardA}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400 or 401 or 403 or 404', () => pm.expect(pm.response.code).to.be.oneOf([400, 401, 403, 404]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Boundary 15 digit card is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Cards/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Test User\",\"cardNum\":411111111111111,\"expMonth\":\"3\",\"expYear\":\"2082\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Boundary 17 digit card is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Cards/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Test User\",\"cardNum\":41111111111111111,\"expMonth\":\"3\",\"expYear\":\"2082\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Card failing Luhn check is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/Cards/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Test User\",\"cardNum\":4111111111111112,\"expMonth\":\"3\",\"expYear\":\"2082\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Wallet without token is rejected",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rest/wallet/balance"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+              "pm.test('Body matches text schema', () => pm.expect(tv4.validate(pm.response.text(), {type: 'string'})).to.be.true);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
