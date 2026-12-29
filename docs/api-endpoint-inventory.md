@@ -3,24 +3,24 @@
 Base URL: `http://localhost:3000`
 Source: browser HAR capture, 28 December 2026. Personal and card data in the examples is replaced with placeholders. Long responses are shortened.
 
-**Authentication column:** "Token" means `Authorization: Bearer <token>` from the login response. The capture does not include this header, so these values are expected behaviour and are **not yet verified**.
+**Authentication column:** "Token" means `Authorization: Bearer <token>` from the login response. "Verified" means a test proved it: a public endpoint answered without a token, or a protected one refused without it. Other rows are expected behaviour and have not been tested without a token.
 
 | # | Method | Path | Authentication (to verify) | Status seen | Purpose |
 |---|--------|------|----------------|-------------|---------|
-| 1 | POST | /api/Users/ | None | 201 | Register |
+| 1 | POST | /api/Users/ | None (verified) | 201 | Register |
 | 2 | GET | /api/SecurityQuestions/ | None | 304 | List security questions |
 | 3 | POST | /api/SecurityAnswers/ | None | 201 | Save security answer |
-| 4 | POST | /rest/user/login | None | 200 | Log in and get token |
+| 4 | POST | /rest/user/login | None (verified) | 200 | Log in and get token |
 | 5 | GET | /rest/user/whoami | Optional | 200 | Current user |
-| 6 | GET | /rest/products/search?q= | None | 304 | Search products |
-| 7 | GET | /api/Products/{id} | None | 304 | Product details |
-| 8 | GET | /rest/basket/{basketId} | Token | 200 | View basket |
+| 6 | GET | /rest/products/search?q= | None (verified) | 304 | Search products |
+| 7 | GET | /api/Products/{id} | None (verified) | 304 | Product details |
+| 8 | GET | /rest/basket/{basketId} | Token (verified) | 200 | View basket |
 | 9 | POST | /api/BasketItems/ | Token | 200 | Add to basket |
 | 10 | GET | /api/Addresss | Token | 200 | List addresses |
 | 11 | POST | /api/Addresss/ | Token | 201 | Add address |
 | 12 | GET | /api/Addresss/{id} | Token | 200 | View one address |
 | 13 | GET | /api/Deliverys | None | 304 | Delivery options |
-| 14 | GET | /rest/wallet/balance | Token | 304 | Wallet balance |
+| 14 | GET | /rest/wallet/balance | Token (verified) | 304 | Wallet balance |
 | 15 | POST | /api/Cards/ | Token | 201 | Add payment card |
 | 16 | GET | /api/Cards/{id} | Token | 200 | View card (number masked) |
 | 17 | POST | /rest/basket/{basketId}/checkout | Token | 200 | Place order |
@@ -103,4 +103,4 @@ Request: `/rest/track-order/<orderId>`
 Response: `{"status":"success","data":[{"orderId":"<orderId>","totalPrice":1.99,"delivered":false}]}`
 
 ## AI use
-Claude (AI) generated this inventory from my HAR capture.
+Claude (AI) generated this inventory from my HAR capture. How I checked it: I ran the Postman collection and code API tests against my local Juice Shop and reviewed the failures. Rows not marked verified have not had their authentication requirement checked.
