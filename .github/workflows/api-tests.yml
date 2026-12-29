@@ -1,0 +1,38 @@
+name: API tests
+
+on:
+  pull_request:
+  push:
+  schedule:
+    - cron: '0 1 * * *'
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop:v20.5.0
+        ports:
+          - 3000:3000
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the shop
+        run: curl --retry 30 --retry-delay 3 --retry-all-errors --fail http://localhost:3000/rest/admin/application-version
+      - name: Run Newman
+        run: npx --yes newman run postman/sentinel-api.postman_collection.json -e postman/local.postman_environment.json --reporters cli,junit --reporter-junit-export newman-results.xml
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-results
+          path: newman-results.xml
+
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: 22
+      - name: Run code API tests
+        if: always()
+        run: |
+          npm ci
+          npx playwright test api.spec.ts --project=chromium    
