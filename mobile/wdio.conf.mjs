@@ -1,0 +1,20 @@
+export const config = {
+  runner: 'local',
+  port: 4723,
+  specs: ['./specs/*.spec.mjs'],
+  maxInstances: 1,
+  capabilities: [{
+    platformName: 'Android',
+    'appium:automationName': 'UiAutomator2',
+    'appium:appPackage': 'com.saucelabs.mydemoapp.rn',
+    'appium:appActivity': '.MainActivity',
+    'appium:noReset': true,
+    'appium:settings[waitForIdleTimeout]': 100,
+  }],
+ services: [['appium', { command: 'appium' }]],
+  framework: 'mocha',
+  reporters: ['spec'],
+  logLevel: 'warn',
+  waitforTimeout: 15000,
+  mochaOpts: { timeout: 120000 },
+};
